@@ -129,15 +129,24 @@ export class SingleInnerPartitionPackingSolver extends BaseSolver {
     })
 
     let minGap = this.partitionInputProblem.chipGap
+    let packPlacementStrategy:
+      | "minimum_closest_sum_squared_distance"
+      | "shortest_connection_along_outline"
+      | "minimum_sum_squared_distance_to_network" =
+      "minimum_closest_sum_squared_distance"
+
     if (this.partitionInputProblem.partitionType === "decoupling_caps") {
       minGap = this.partitionInputProblem.decouplingCapsGap ?? minGap
+      // Use shortest_connection_along_outline strategy for decoupling capacitors
+      // This creates a more organized, linear arrangement
+      packPlacementStrategy = "shortest_connection_along_outline"
     }
 
     return {
       components: packComponents,
       minGap,
       packOrderStrategy: "largest_to_smallest",
-      packPlacementStrategy: "minimum_closest_sum_squared_distance",
+      packPlacementStrategy,
     }
   }
 
